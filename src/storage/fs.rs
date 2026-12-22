@@ -11,6 +11,9 @@ pub async fn upload(buffer: Vec<u8>, file_name: impl ToString, zstd: bool) -> Re
 
     tokio::task::spawn_blocking(move || -> Result<()> {
         let path = format!("{}{}", *FILE_STORAGE_PATH, file_name);
+        if let Some(parent) = Path::new(&path).parent() {
+            std::fs::create_dir_all(parent)?;
+        }
         let mut file = File::create(&path)?;
 
         if zstd {
@@ -29,7 +32,7 @@ pub async fn download(file_name: impl ToString) -> Result<Vec<u8>> {
 
     tokio::task::spawn_blocking(move || -> Result<Vec<u8>> {
         let mut file =
-            std::fs::File::open(format!("{}/{}", *FILE_STORAGE_PATH, file_name.to_string()))?;
+            std::fs::File::open(format!("{}{}", *FILE_STORAGE_PATH, file_name))?;
 
         Ok(if file_name.contains("/compr") {
             zstd::stream::decode_all(file)?
@@ -43,8 +46,8 @@ pub async fn download(file_name: impl ToString) -> Result<Vec<u8>> {
     .await?
 }
 
-pub async fn remove(file_name: impl AsRef<Path>) -> Result<()> {
-    tokio::fs::remove_file(file_name.as_ref())
+pub async fn remove(file_name: impl AsRef<str>) -> Result<()> {
+    tokio::fs::remove_file(format!("{}{}", *FILE_STORAGE_PATH, file_name.as_ref()))
         .await
         .map_err(Into::into)
 }

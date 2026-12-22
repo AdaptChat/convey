@@ -73,20 +73,17 @@ impl IntoResponse for Error {
                     )),
                 },
             ),
-            Self::IOFailed(e) => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                ErrorJson {
-                    code: 500,
-                    message: Cow::Owned(format!("Error saving attachment: {e}")),
-                },
-            ),
-            Self::S3Error(e) => (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                ErrorJson {
-                    code: 500,
-                    message: Cow::Owned(format!("s3 error: {e}")),
-                },
-            ),
+            // Details may reveal storage paths or bucket information, so only log them
+            Self::IOFailed(e) | Self::S3Error(e) => {
+                log::error!("storage error: {e}");
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    ErrorJson {
+                        code: 500,
+                        message: Cow::Borrowed("Storage error"),
+                    },
+                )
+            }
             Self::TooLarge => (
                 StatusCode::PAYLOAD_TOO_LARGE,
                 ErrorJson {

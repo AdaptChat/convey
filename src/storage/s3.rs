@@ -49,7 +49,7 @@ pub async fn remove(file_name: impl AsRef<str>) -> Result<()> {
         .await?
         .status_code();
 
-    if resp != 200 {
+    if !(200..300).contains(&resp) {
         return Err(Error::S3Error(format!(
             "S3 returned non-200 status code ({resp})"
         )));
