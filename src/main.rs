@@ -6,7 +6,6 @@ use axum::{
     Router,
 };
 use config::ASSETS_PATH;
-use std::net::SocketAddr;
 use tokio::net::TcpListener;
 use tower_http::services::ServeDir;
 
@@ -55,7 +54,7 @@ async fn main() {
         .fallback_service(ServeDir::new(&*ASSETS_PATH))
         .layer(DefaultBodyLimit::max(1024 * 1024 * 20));
 
-    let addr = SocketAddr::from(([0, 0, 0, 0], 8078));
+    let addr = std::env::var("BIND_ADDR").unwrap_or_else(|_| "0.0.0.0:8078".to_string());
     let listener = TcpListener::bind(addr).await.unwrap();
 
     axum::serve(listener, app.into_make_service())
