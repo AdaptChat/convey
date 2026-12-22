@@ -26,7 +26,7 @@ pub use upload_emoji::upload_emoji;
 use crate::{
     config::MAX_SIZE,
     error::{Error, Result},
-    storage::Download,
+    storage::{self, Download},
 };
 
 /// Whether browsers may display the file, as opposed to only downloading it. Files are uploaded by
@@ -40,7 +40,7 @@ fn is_safe_to_display(mime: &str) -> bool {
 
 /// Creates the response for a file uploaded by a user.
 pub fn file_response(file: Download) -> Response {
-    let mime = tree_magic_mini::from_u8(&file.head);
+    let mime = storage::sniff_type(&file.head);
 
     let mut headers = HeaderMap::new();
     headers.insert(header::CONTENT_TYPE, HeaderValue::from_static(mime));

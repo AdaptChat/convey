@@ -48,6 +48,14 @@ pub struct Download {
     pub body: Body,
 }
 
+/// Determines the MIME type of a file by its first bytes.
+///
+/// `tree_magic_mini` knows more types, but only if the system has a MIME database installed.
+pub fn sniff_type(head: &[u8]) -> &'static str {
+    let head = &head[..head.len().min(SNIFF_SIZE)];
+    infer::get(head).map_or_else(|| tree_magic_mini::from_u8(head), |kind| kind.mime_type())
+}
+
 /// Whether the file is in a directory of files which may be compressed. Whether they actually are
 /// can only be determined by looking at their first bytes.
 fn is_compressible(path: &str) -> bool {
@@ -71,7 +79,7 @@ fn is_precompressed(buffer: &[u8]) -> bool {
         "application/gzip",
         "application/x-7z-compressed",
     ];
-    TYPES.contains(&tree_magic_mini::from_u8(&buffer[..buffer.len().min(SNIFF_SIZE)]))
+    TYPES.contains(&sniff_type(buffer))
 }
 
 /// Encodes the file to be stored at the given path. In directories with compressed files, anything
@@ -171,6 +179,12 @@ mod tests {
         let body = axum::body::to_bytes(download.body, usize::MAX).await.unwrap();
         assert!(body.starts_with(&download.head));
         (body.to_vec(), download.size)
+    }
+
+    #[test]
+    fn types_are_detected() {
+        assert_eq!(sniff_type(PNG), "image/png");
+        assert_eq!(sniff_type(b"<!DOCTYPE html><html></html>"), "text/html");
     }
 
     #[tokio::test]

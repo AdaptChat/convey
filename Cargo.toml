@@ -12,6 +12,7 @@ axum = { version = "0.7", features = ["json", "multipart"] }
 axum-extra = { version = "0.9", features = ["typed-header"] }
 dotenv = "0"
 futures-util = "0.3"
+infer = "0.19"
 lazy_static = "1"
 log = "0.4"
 pretty_env_logger = "0.5"
