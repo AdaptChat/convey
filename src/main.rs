@@ -1,5 +1,3 @@
-#![feature(string_remove_matches)]
-
 use axum::{
     extract::DefaultBodyLimit,
     routing::{get, post},
