@@ -19,7 +19,7 @@ pub async fn delete(
     }
 
     let filename = format!("/attachments/{}", filename);
-    storage::remove(filename).await?;
+    storage::remove(&filename).await?;
 
     Ok(())
 }

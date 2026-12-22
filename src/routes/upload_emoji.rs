@@ -36,7 +36,7 @@ pub async fn upload_emoji(
         let buffer = extract_field_custom_max(&mut field, 1024 * 512).await?;
 
         let file_name = format!("/emoji/{id}");
-        storage::upload(buffer, &file_name, false).await?;
+        storage::upload(buffer, &file_name).await?;
 
         Ok(Json(EmojiUploadInfo {
             id,

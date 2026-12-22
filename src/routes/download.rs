@@ -1,20 +1,10 @@
-use axum::{extract::Path, http::header, response::IntoResponse};
+use axum::{extract::Path, response::Response};
 
+use super::file_response;
 use crate::{error::Result, storage};
 
-pub async fn download(Path(filename): Path<String>) -> Result<impl IntoResponse> {
-    let filename = format!("/attachments/{filename}");
+pub async fn download(Path(filename): Path<String>) -> Result<Response> {
+    let file = storage::download(&format!("/attachments/{filename}")).await?;
 
-    let content = storage::download(filename).await?;
-
-    Ok((
-        [
-            (header::CONTENT_TYPE, tree_magic_mini::from_u8(&content)),
-            (
-                header::CACHE_CONTROL,
-                "public,max-age=604800,must-revalidate",
-            ),
-        ],
-        content,
-    ))
+    Ok(file_response(file))
 }

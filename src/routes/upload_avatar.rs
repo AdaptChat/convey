@@ -11,7 +11,7 @@ use serde::Serialize;
 use uuid::Uuid;
 
 use crate::{
-    config::{AUTH, USE_ZSTD_AT},
+    config::AUTH,
     error::{Error, Result},
     storage::{self},
 };
@@ -43,17 +43,10 @@ pub async fn upload_avatar(
             .1
             .to_string();
 
-        let zstd = buffer.len() >= *USE_ZSTD_AT;
         let id = Uuid::new_v4();
-        let file_name = format!(
-            "/avatars/{}{user_id}/{id}.{ext}",
-            if zstd { "compr/" } else { "" }
-        );
+        let file_name = format!("/avatars/compr/{user_id}/{id}.{ext}");
 
-        let _ = storage::remove(format!("/avatars/compr/{user_id}")).await;
-        let _ = storage::remove(format!("/avatars/{user_id}")).await;
-
-        storage::upload(buffer, &file_name, zstd).await?;
+        storage::upload(buffer, &file_name).await?;
 
         Ok(Json(AvatarUploadInfo { path: file_name }))
     } else {

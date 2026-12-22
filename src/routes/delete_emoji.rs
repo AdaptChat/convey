@@ -19,7 +19,7 @@ pub async fn delete_emoji(
     }
 
     let filename = format!("/emoji/{id}");
-    storage::remove(filename).await?;
+    storage::remove(&filename).await?;
 
     Ok(())
 }

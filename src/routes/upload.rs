@@ -7,7 +7,7 @@ use serde::Serialize;
 use uuid::Uuid;
 
 use crate::{
-    config::{AUTH, USE_ZSTD_AT},
+    config::AUTH,
     error::{Error, Result},
     storage,
 };
@@ -39,14 +39,17 @@ pub async fn upload(
                 replacement: "_",
             },
         );
-        let zstd = buffer.len() >= *USE_ZSTD_AT;
+        // sanitizing can remove the entire name
+        let file_name = if file_name.is_empty() {
+            "unnamed"
+        } else {
+            &file_name
+        };
         let id = Uuid::new_v4();
-        let file_name = format!(
-            "/attachments/{}{id}/{file_name}",
-            if zstd { "compr/" } else { "" }
-        );
+        // Clients always request attachments from this directory
+        let file_name = format!("/attachments/compr/{id}/{file_name}");
 
-        storage::upload(buffer, &file_name, zstd).await?;
+        storage::upload(buffer, &file_name).await?;
 
         Ok(Json(AttachmentUploadInfo {
             id,
